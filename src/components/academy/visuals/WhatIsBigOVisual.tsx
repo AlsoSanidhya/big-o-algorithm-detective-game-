@@ -3,8 +3,8 @@ import { motion } from 'framer-motion';
 import { TrendingUp, Sliders } from 'lucide-react';
 
 export const WhatIsBigOVisual: React.FC = () => {
-  const [n, setN] = useState<number>(10);
-  const sizes = [1, 5, 10, 20, 50];
+  const [n, setN] = useState<number>(5);
+  const sizes = [1, 5, 10, 20];
 
   return (
     <div className="w-full rounded-xl bg-cyber-navy/80 border border-cyber-border p-4 sm:p-5 backdrop-blur-md">
@@ -29,7 +29,7 @@ export const WhatIsBigOVisual: React.FC = () => {
           <button
             key={size}
             onClick={() => setN(size)}
-            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
               n === size
                 ? 'bg-gradient-to-r from-cyber-cyan to-sky-400 text-cyber-black shadow-glow-cyan-sm scale-105'
                 : 'bg-cyber-card border border-white/10 text-slate-300 hover:border-cyber-cyan/40 hover:text-white'
@@ -51,7 +51,7 @@ export const WhatIsBigOVisual: React.FC = () => {
             <motion.div
               className="h-full bg-gradient-to-r from-cyber-cyan via-sky-400 to-cyber-violet-light rounded-full"
               initial={false}
-              animate={{ width: `${(n / 50) * 100}%` }}
+              animate={{ width: `${(n / 20) * 100}%` }}
               transition={{ duration: 0.4, ease: "easeOut" }}
             />
           </div>
@@ -60,7 +60,7 @@ export const WhatIsBigOVisual: React.FC = () => {
         {/* Growth takeaway info */}
         <div className="pt-2 flex items-center justify-between text-xs font-mono text-slate-400 border-t border-white/5">
           <span>Input scaled by: <strong className="text-slate-200">{n}×</strong></span>
-          <span className="text-cyber-violet-light font-semibold">Work scaled by: {n}× (Linear O(n))</span>
+          <span className="text-cyber-violet-light font-semibold">Work scaled proportionally: {n}× (Linear O(n))</span>
         </div>
       </div>
     </div>

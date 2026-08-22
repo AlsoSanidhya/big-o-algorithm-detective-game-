@@ -24,6 +24,7 @@ export const AcademyMap: React.FC<AcademyMapProps> = ({
 }) => {
   return (
     <div className="w-full bg-cyber-card/60 border border-cyber-border/80 rounded-2xl p-4 sm:p-6 backdrop-blur-md">
+      {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/5">
         <div className="flex items-center space-x-2">
           <Zap className="w-4 h-4 text-cyber-cyan" />
@@ -36,7 +37,7 @@ export const AcademyMap: React.FC<AcademyMapProps> = ({
         </span>
       </div>
 
-      {/* Nodes Map Layout */}
+      {/* Nodes Map Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 relative">
         {ACADEMY_LESSONS.map((lesson) => {
           const isUnlocked = unlockedLessons.includes(lesson.id);
@@ -47,11 +48,11 @@ export const AcademyMap: React.FC<AcademyMapProps> = ({
             <div key={lesson.id} className="relative flex flex-col items-center">
               {/* Node Button */}
               <motion.button
-                whileHover={isUnlocked ? { scale: 1.05, y: -2 } : {}}
-                whileTap={isUnlocked ? { scale: 0.95 } : {}}
+                whileHover={isUnlocked ? { scale: 1.04, y: -2 } : {}}
+                whileTap={isUnlocked ? { scale: 0.96 } : {}}
                 onClick={() => isUnlocked && onSelectLesson(lesson.id)}
                 disabled={!isUnlocked}
-                className={`w-full relative flex flex-col items-center p-3 rounded-xl border transition-all text-center ${
+                className={`w-full relative flex flex-col items-center p-3 rounded-xl border transition-all text-center cursor-pointer ${
                   isActive
                     ? 'bg-cyber-navy border-cyber-cyan shadow-glow-cyan ring-1 ring-cyber-cyan'
                     : isCompleted
@@ -80,14 +81,14 @@ export const AcademyMap: React.FC<AcademyMapProps> = ({
                   )}
                 </div>
 
-                {/* Title */}
+                {/* Lesson Title */}
                 <span className="font-display text-[11px] font-bold tracking-tight line-clamp-1">
-                  {lesson.title.replace('O(', '').replace(')', '')}
+                  {lesson.title}
                 </span>
 
-                {/* Subtitle Tag */}
+                {/* Subtitle / Status Tag */}
                 <span className="font-mono text-[9px] text-slate-400 mt-0.5">
-                  {isCompleted ? 'CLEARED' : isUnlocked ? 'ACTIVE' : 'LOCKED'}
+                  {isCompleted ? '✓ CLEARED' : isActive ? '● ACTIVE' : isUnlocked ? 'UNLOCKED' : 'LOCKED'}
                 </span>
               </motion.button>
             </div>
@@ -98,7 +99,7 @@ export const AcademyMap: React.FC<AcademyMapProps> = ({
       {/* Final Exam Unlock Banner */}
       <div className="mt-4 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex items-center space-x-3 text-xs font-mono">
-          <div className={`p-2 rounded-lg ${examUnlocked ? 'bg-amber-500/20 text-amber-400 border border-amber-400/40' : 'bg-slate-900 text-slate-400'}`}>
+          <div className={`p-2 rounded-lg ${examUnlocked ? 'bg-amber-500/20 text-amber-400 border border-amber-400/40 shadow-[0_0_12px_rgba(251,191,36,0.3)]' : 'bg-slate-900 text-slate-400'}`}>
             <Award className="w-4 h-4" />
           </div>
           <div>

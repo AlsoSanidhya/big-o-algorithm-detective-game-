@@ -12,35 +12,37 @@ export const QuadraticVisual: React.FC = () => {
         <div className="flex items-center space-x-2">
           <Grid className="w-4 h-4 text-amber-400" />
           <span className="font-mono text-xs text-amber-400 font-bold uppercase tracking-wider">
-            O(n²) NESTED MATRIX EXPANSION
+            O(n²) QUADRATIC EXPANDING GRID
           </span>
         </div>
         <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-[10px] font-bold">
-          {n} × {n} = {totalOps} OPERATIONS
+          n × n = n² ({n} × {n} = {totalOps})
         </span>
       </div>
 
       {/* Code snippet */}
       <div className="mb-4 p-2.5 rounded-lg bg-cyber-black border border-white/10 font-mono text-xs text-slate-300">
-        <span className="text-cyber-violet-light">for</span> (let i=0; i&lt;<span className="text-amber-400 font-bold">n</span>; i++) &#123;<br/>
-        &nbsp;&nbsp;<span className="text-cyber-violet-light">for</span> (let j=0; j&lt;<span className="text-amber-400 font-bold">n</span>; j++) &#123; <span className="text-slate-400">process(i, j);</span> &#125;<br/>
+        <span className="text-cyber-violet-light">for</span> (int i = 0; i &lt; <span className="text-amber-400 font-bold">n</span>; i++) &#123;<br/>
+        &nbsp;&nbsp;<span className="text-cyber-violet-light">for</span> (int j = 0; j &lt; <span className="text-amber-400 font-bold">n</span>; j++) &#123;<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-slate-300">process();</span><br/>
+        &nbsp;&nbsp;&#125;<br/>
         &#125;
       </div>
 
       {/* Selector */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <span className="font-mono text-xs text-slate-400 mr-1">Select Matrix Dimension:</span>
+        <span className="font-mono text-xs text-slate-400 mr-1">Select Dimension:</span>
         {[3, 5, 10].map((size) => (
           <button
             key={size}
             onClick={() => setN(size)}
-            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
               n === size
                 ? 'bg-amber-400 text-cyber-black shadow-[0_0_12px_rgba(251,191,36,0.5)]'
                 : 'bg-cyber-card border border-white/10 text-slate-300 hover:border-amber-400/40 hover:text-white'
             }`}
           >
-            n = {size} ({size * size} cells)
+            n = {size} ({size} × {size} = {size * size})
           </button>
         ))}
       </div>
@@ -68,8 +70,8 @@ export const QuadraticVisual: React.FC = () => {
         </div>
 
         <div className="w-full mt-4 pt-3 flex items-center justify-between text-xs font-mono text-slate-400 border-t border-white/5">
-          <span>Growth Rate: Quadratic Exponential curve (n²)</span>
-          <span className="text-amber-400 font-bold">{totalOps} total iterations</span>
+          <span>n × n = n² Growth</span>
+          <span className="text-amber-400 font-bold">{totalOps} total cell operations</span>
         </div>
       </div>
     </div>

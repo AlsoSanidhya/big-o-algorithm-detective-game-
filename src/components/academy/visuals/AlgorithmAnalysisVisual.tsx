@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Activity, RefreshCw, Gauge } from 'lucide-react';
+import { Activity, RefreshCw, Gauge, ArrowDown } from 'lucide-react';
 
 export const AlgorithmAnalysisVisual: React.FC = () => {
   const [inputSize, setInputSize] = useState<number>(5);
@@ -38,15 +38,30 @@ export const AlgorithmAnalysisVisual: React.FC = () => {
         </span>
       </div>
 
+      {/* Conceptual Comparison Cards */}
+      <div className="grid grid-cols-2 gap-3 mb-4 font-mono text-center text-xs">
+        <div className="p-3 rounded-lg bg-cyber-black/80 border border-cyber-cyan/30">
+          <span className="text-cyber-cyan font-bold block mb-1">SMALL INPUT</span>
+          <ArrowDown className="w-3.5 h-3.5 mx-auto text-slate-400 my-0.5" />
+          <span className="text-slate-300 text-[11px]">FEWER OPERATIONS</span>
+        </div>
+
+        <div className="p-3 rounded-lg bg-cyber-black/80 border border-cyber-violet/30">
+          <span className="text-cyber-violet-light font-bold block mb-1">LARGE INPUT</span>
+          <ArrowDown className="w-3.5 h-3.5 mx-auto text-slate-400 my-0.5" />
+          <span className="text-slate-300 text-[11px]">MORE OPERATIONS</span>
+        </div>
+      </div>
+
       {/* Input Size Selectors */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <span className="font-mono text-xs text-slate-400 mr-2">Input Size (n):</span>
+        <span className="font-mono text-xs text-slate-400 mr-2">Select Dataset Size:</span>
         {[5, 15, 30, 60].map((size) => (
           <button
             key={size}
             onClick={() => handleSimulate(size)}
             disabled={isSimulating}
-            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition-all ${
+            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
               inputSize === size
                 ? 'bg-cyber-cyan text-cyber-black shadow-glow-cyan-sm'
                 : 'bg-cyber-card border border-white/10 text-slate-300 hover:border-cyber-cyan/40 hover:text-white'
@@ -90,7 +105,7 @@ export const AlgorithmAnalysisVisual: React.FC = () => {
           <button
             onClick={() => handleSimulate(inputSize)}
             disabled={isSimulating}
-            className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded bg-cyber-card border border-cyber-cyan/30 text-cyber-cyan text-[11px] hover:bg-cyber-cyan/10 transition-colors"
+            className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded bg-cyber-card border border-cyber-cyan/30 text-cyber-cyan text-[11px] hover:bg-cyber-cyan/10 transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3 h-3 ${isSimulating ? 'animate-spin' : ''}`} />
             <span>RERUN TEST</span>

@@ -111,7 +111,7 @@ export const AcademyScreen: React.FC<AcademyScreenProps> = ({
             <div className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-cyber-navy/80 border border-cyber-border text-slate-200">
               <span className="text-slate-400">ACADEMY PROGRESS:</span>
               <span className="text-cyber-cyan font-bold">
-                {academyProgress.completedLessons.length} / 8 CONCEPTS
+                {academyProgress.completedLessons.length} / 8 CONCEPTS MASTERED
               </span>
             </div>
 

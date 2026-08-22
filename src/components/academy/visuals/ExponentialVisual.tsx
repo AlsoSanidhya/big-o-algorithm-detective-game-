@@ -12,18 +12,35 @@ export const ExponentialVisual: React.FC = () => {
         <div className="flex items-center space-x-2">
           <GitFork className="w-4 h-4 text-rose-400" />
           <span className="font-mono text-xs text-rose-400 font-bold uppercase tracking-wider">
-            O(2ⁿ) EXPONENTIAL BRANCHING EXPLOSION
+            O(2ⁿ) EXPONENTIAL BRANCHING GROWTH
           </span>
         </div>
         <span className="px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-400 font-mono text-[10px] font-bold">
-          2^{n} = {operations} LEAVES
+          2^{n} = {operations} POSSIBILITIES
         </span>
+      </div>
+
+      {/* Progression Ribbon (1 -> 2 -> 4 -> 8 -> 16 -> 32 -> 64) */}
+      <div className="mb-4 p-2.5 rounded-lg bg-cyber-black border border-white/10 flex items-center justify-between overflow-x-auto text-xs font-mono">
+        <span className="text-slate-400 text-[10px] mr-2">POWERS OF 2:</span>
+        {[1, 2, 4, 8, 16, 32, 64].map((val, idx) => (
+          <div
+            key={val}
+            className={`px-2 py-1 rounded font-bold transition-all ${
+              operations === val
+                ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.6)]'
+                : 'text-slate-400'
+            }`}
+          >
+            n={idx}: {val}
+          </div>
+        ))}
       </div>
 
       {/* Selector */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <span className="font-mono text-xs text-slate-400 mr-1">Select n (Depth):</span>
-        {[1, 2, 3, 4, 5, 6].map((depth) => (
+        <span className="font-mono text-xs text-slate-400 mr-1">Select n:</span>
+        {[0, 1, 2, 3, 4, 5, 6].map((depth) => (
           <button
             key={depth}
             onClick={() => setN(depth)}
@@ -41,7 +58,7 @@ export const ExponentialVisual: React.FC = () => {
       {/* Visual Branching Density */}
       <div className="p-4 rounded-lg bg-cyber-black/80 border border-white/5 space-y-3">
         <div className="space-y-1.5 max-h-36 overflow-y-auto">
-          {Array.from({ length: n }).map((_, levelIndex) => {
+          {Array.from({ length: Math.max(1, n) }).map((_, levelIndex) => {
             const nodesInLevel = Math.pow(2, levelIndex);
             return (
               <div key={levelIndex} className="flex items-center space-x-2 text-xs font-mono">
@@ -66,9 +83,9 @@ export const ExponentialVisual: React.FC = () => {
         <div className="pt-2 flex items-center justify-between text-xs font-mono text-slate-300 border-t border-white/5">
           <div className="flex items-center space-x-1.5 text-rose-400">
             <AlertOctagon className="w-3.5 h-3.5" />
-            <span>Doubles every +1 to n</span>
+            <span>Multiplies with every additional input</span>
           </div>
-          <span className="text-slate-400">Total Leaves: <strong className="text-white">{operations}</strong></span>
+          <span className="text-slate-400">Total Possibilities: <strong className="text-white">{operations}</strong></span>
         </div>
       </div>
     </div>

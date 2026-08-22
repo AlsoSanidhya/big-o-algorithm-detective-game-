@@ -24,34 +24,34 @@ export const ConstantTimeVisual: React.FC = () => {
           </span>
         </div>
         <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold">
-          CONSTANT 1 STEP
+          CONSTANT ~ 1 OPERATION
         </span>
       </div>
 
       {/* Code Snippet Box */}
       <div className="mb-4 p-2.5 rounded-lg bg-cyber-black border border-white/10 font-mono text-xs text-slate-300">
-        <span className="text-cyber-violet-light font-bold">const</span> value = array[<span className="text-cyber-cyan font-bold">0</span>]; <span className="text-slate-400">// Direct memory address lookup</span>
+        <span className="text-cyber-violet-light font-bold">const</span> value = array[<span className="text-cyber-cyan font-bold">0</span>]; <span className="text-slate-400">// Direct index access</span>
       </div>
 
       {/* Array Size Selector */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <span className="font-mono text-xs text-slate-400 mr-1">Select Array Size:</span>
-        {[10, 100, 1000, 1000000].map((size) => (
+        <span className="font-mono text-xs text-slate-400 mr-1">Select Input Size n:</span>
+        {[10, 100, 1000].map((size) => (
           <button
             key={size}
             onClick={() => handleAccess(size)}
-            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition-all cursor-pointer ${
               arraySize === size
-                ? 'bg-emerald-500 text-cyber-black shadow-glow-cyan-sm'
+                ? 'bg-emerald-500 text-cyber-black shadow-[0_0_12px_rgba(16,185,129,0.5)]'
                 : 'bg-cyber-card border border-white/10 text-slate-300 hover:border-emerald-400/40 hover:text-white'
             }`}
           >
-            n = {size >= 1000000 ? '1,000,000' : size >= 1000 ? '1,000' : size}
+            n = {size} (approx. 1 op)
           </button>
         ))}
       </div>
 
-      {/* Visual Memory Strip Representation */}
+      {/* Visual Memory Representation */}
       <div className="p-4 rounded-lg bg-cyber-black/70 border border-white/5 flex flex-col justify-between space-y-4">
         <div className="flex items-center space-x-2 overflow-x-auto pb-1">
           {/* Index 0 Target */}
@@ -81,9 +81,9 @@ export const ConstantTimeVisual: React.FC = () => {
         <div className="flex items-center justify-between text-xs font-mono text-slate-300 pt-2 border-t border-white/5">
           <div className="flex items-center space-x-2 text-emerald-400">
             <CheckCircle2 className="w-4 h-4" />
-            <span>Lookup Step: Exactly 1 Op</span>
+            <span>Operations Required: 1 Fixed Step</span>
           </div>
-          <span className="text-slate-400">Time Taken: &lt; 0.001 ms (Invariant)</span>
+          <span className="text-slate-400">n = {arraySize} → ~1 op</span>
         </div>
       </div>
     </div>
