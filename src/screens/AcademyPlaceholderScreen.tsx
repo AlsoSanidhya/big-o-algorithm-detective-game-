@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, GraduationCap, Radio, Terminal, Cpu, Clock, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, GraduationCap, Terminal, Cpu, Clock, CheckCircle2 } from 'lucide-react';
 import { fadeIn, staggerContainer } from '../animations/transitions';
 
 interface AcademyPlaceholderScreenProps {

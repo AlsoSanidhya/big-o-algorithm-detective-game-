@@ -8,8 +8,8 @@ import { ProgressPanel } from '../components/ProgressPanel';
 import { KnowledgeStrip } from '../components/KnowledgeStrip';
 import { MISSION_MODULES } from '../data/gameData';
 import { MissionModule, PlayerStats } from '../types';
-import { fadeIn, staggerContainer } from '../animations/transitions';
-import { Compass, Cpu, Radio, Shield, Terminal } from 'lucide-react';
+import { staggerContainer } from '../animations/transitions';
+import { Compass, Radio } from 'lucide-react';
 
 interface DashboardScreenProps {
   stats: PlayerStats;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { AlertTriangle, Lock, Skull, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Lock, Skull } from 'lucide-react';
 import { fadeIn } from '../animations/transitions';
 
 export const BossAlert: React.FC = () => {

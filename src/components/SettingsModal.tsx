@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Volume2, VolumeX, Eye, Shield, RotateCcw, Check } from 'lucide-react';
+import { X, Volume2, VolumeX, Eye, Shield, RotateCcw } from 'lucide-react';
 import { modalVariants } from '../animations/transitions';
 
 interface SettingsModalProps {

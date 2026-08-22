@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Layers, Zap } from 'lucide-react';
+import { Layers } from 'lucide-react';
 import { BIG_O_CONCEPTS } from '../data/gameData';
 import { fadeIn } from '../animations/transitions';
 
