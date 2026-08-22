@@ -38,3 +38,48 @@ export interface MissionModule {
   iconName: 'academy' | 'cases' | 'arena' | 'detective' | 'boss';
   actionScreen?: ScreenId;
 }
+
+export interface QuestionOption {
+  id: string;
+  label: string;
+  text: string;
+}
+
+export interface AcademyLesson {
+  id: number;
+  code: string;
+  title: string;
+  subtitle: string;
+  conceptTag: string;
+  explanation: string;
+  detailedNotes?: string[];
+  snippet?: string;
+  question: {
+    prompt: string;
+    options: QuestionOption[];
+    correctOptionId: string;
+    explanation: string;
+    wrongExplanation: string;
+  };
+  xpReward: number;
+}
+
+export interface ExamQuestion {
+  id: number;
+  prompt: string;
+  codeSnippet?: string;
+  visualType?: 'growth' | 'code' | 'concept';
+  options: QuestionOption[];
+  correctOptionId: string;
+  explanation: string;
+}
+
+export interface AcademyProgress {
+  unlockedLessons: number[];
+  completedLessons: number[];
+  activeLessonId: number;
+  examUnlocked: boolean;
+  examPassed: boolean;
+  examScore: number;
+  examAttempts: number;
+}
