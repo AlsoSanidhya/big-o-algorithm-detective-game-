@@ -1,102 +1,81 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, FileCode2, Terminal, ShieldAlert, Sparkles, Code2 } from 'lucide-react';
-import { PlayerStats } from '../types';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  ArrowLeft, 
+  FileCode2, 
+  Terminal, 
+  CheckCircle2, 
+  AlertTriangle, 
+  Sparkles, 
+  Code2, 
+  HelpCircle, 
+  ArrowRight,
+  TrendingUp,
+  RotateCcw
+} from 'lucide-react';
+import { PlayerStats, ScreenId } from '../types';
+import { CASE_FILES_DATA } from '../data/gameData';
 import { fadeIn, staggerContainer } from '../animations/transitions';
 
 interface CaseFilesScreenProps {
   stats: PlayerStats;
+  solvedCaseIds: number[];
+  onSolveCase: (caseId: number, xpReward: number) => void;
+  onNavigate: (screen: ScreenId) => void;
   onBackToDashboard: () => void;
-  onAwardXp: (amount: number) => void;
 }
-
-interface CaseItem {
-  id: number;
-  caseNumber: string;
-  title: string;
-  difficulty: 'ROOKIE' | 'INTERMEDIATE' | 'ADVANCED';
-  complexity: string;
-  snippet: string;
-  description: string;
-  solved: boolean;
-}
-
-const INITIAL_CASES: CaseItem[] = [
-  {
-    id: 1,
-    caseNumber: 'CASE #101',
-    title: 'The Linear Search Mystery',
-    difficulty: 'ROOKIE',
-    complexity: 'O(n)',
-    snippet: `function searchKey(archive, target) {\n  for (let i = 0; i < archive.length; i++) {\n    if (archive[i].id === target) return archive[i];\n  }\n  return null;\n}`,
-    description: 'A single-pass scanner checking archive entries sequentially until finding target.',
-    solved: false,
-  },
-  {
-    id: 2,
-    caseNumber: 'CASE #102',
-    title: 'Instant Cache Address',
-    difficulty: 'ROOKIE',
-    complexity: 'O(1)',
-    snippet: `function getHeadSignal(signals) {\n  return signals[0]; // Instant index lookup\n}`,
-    description: 'Retrieving the leading byte of a datastream directly by constant offset.',
-    solved: false,
-  },
-  {
-    id: 3,
-    caseNumber: 'CASE #103',
-    title: 'Matrix Overload Protocol',
-    difficulty: 'INTERMEDIATE',
-    complexity: 'O(n²)',
-    snippet: `function crossAnalyze(grid) {\n  const n = grid.length;\n  for (let r = 0; r < n; r++) {\n    for (let c = 0; c < n; c++) {\n      compare(grid[r], grid[c]);\n    }\n  }\n}`,
-    description: 'Nested loops traversing an n × n matrix grid creating pairwise cross-comparisons.',
-    solved: false,
-  },
-  {
-    id: 4,
-    caseNumber: 'CASE #104',
-    title: 'Subdivision Binary Filter',
-    difficulty: 'INTERMEDIATE',
-    complexity: 'O(log n)',
-    snippet: `function binarySearch(sortedLogs, timestamp) {\n  let low = 0, high = sortedLogs.length - 1;\n  while (low <= high) {\n    let mid = Math.floor((low + high) / 2);\n    if (sortedLogs[mid] === timestamp) return mid;\n    if (sortedLogs[mid] < timestamp) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}`,
-    description: 'Repeatedly bisecting the sorted database partition in logarithmic steps.',
-    solved: false,
-  },
-];
 
 export const CaseFilesScreen: React.FC<CaseFilesScreenProps> = ({
   stats,
+  solvedCaseIds,
+  onSolveCase,
+  onNavigate,
   onBackToDashboard,
-  onAwardXp,
 }) => {
-  const [cases, setCases] = useState<CaseItem[]>(INITIAL_CASES);
   const [activeCaseId, setActiveCaseId] = useState<number>(1);
   const [selectedGuess, setSelectedGuess] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; message: string } | null>(null);
 
-  const activeCase = cases.find((c) => c.id === activeCaseId) || cases[0];
-  const solvedCount = cases.filter((c) => c.solved).length;
+  const activeCase = CASE_FILES_DATA.find((c) => c.id === activeCaseId) || CASE_FILES_DATA[0];
+  const isCaseSolved = solvedCaseIds.includes(activeCase.id);
+  const totalSolved = solvedCaseIds.length;
+  const isAllCasesSolved = totalSolved >= CASE_FILES_DATA.length;
 
   const handleVerifyGuess = (guess: string) => {
+    if (isCaseSolved && feedback?.isCorrect) return;
+
     setSelectedGuess(guess);
     const correct = guess === activeCase.complexity;
 
     if (correct) {
       setFeedback({
         isCorrect: true,
-        message: `✓ COMPLEXITY VERIFIED: ${activeCase.title} confirmed as ${activeCase.complexity}. +75 XP awarded!`,
+        message: activeCase.explanation,
       });
-      if (!activeCase.solved) {
-        onAwardXp(75);
-        setCases((prev) =>
-          prev.map((c) => (c.id === activeCase.id ? { ...c, solved: true } : c))
-        );
+      if (!solvedCaseIds.includes(activeCase.id)) {
+        onSolveCase(activeCase.id, activeCase.xpReward);
       }
     } else {
       setFeedback({
         isCorrect: false,
-        message: `⚠ CLASSIFICATION ERROR: This snippet does not match ${guess}. Examine the loop depth and branching behavior.`,
+        message: activeCase.wrongExplanation,
       });
+    }
+  };
+
+  const handleRetry = () => {
+    setSelectedGuess(null);
+    setFeedback(null);
+  };
+
+  const handleNextCase = () => {
+    const nextCase = CASE_FILES_DATA.find((c) => c.id > activeCaseId);
+    if (nextCase) {
+      setActiveCaseId(nextCase.id);
+      setSelectedGuess(null);
+      setShowHint(false);
+      setFeedback(null);
     }
   };
 
@@ -134,7 +113,7 @@ export const CaseFilesScreen: React.FC<CaseFilesScreenProps> = ({
             <div className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-cyber-navy/80 border border-cyber-border text-slate-200">
               <span className="text-slate-400">DOSSIERS:</span>
               <span className="text-cyber-violet-light font-bold">
-                {solvedCount} / {cases.length} SOLVED
+                {totalSolved} / {CASE_FILES_DATA.length} SOLVED
               </span>
             </div>
 
@@ -163,47 +142,55 @@ export const CaseFilesScreen: React.FC<CaseFilesScreenProps> = ({
           <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-white/5 font-mono text-xs text-slate-400">
               <span>AVAILABLE CASE DOSSIERS</span>
-              <span>{cases.length} FILES</span>
+              <span>{CASE_FILES_DATA.length} FILES</span>
             </div>
 
-            {cases.map((caseItem) => (
-              <button
-                key={caseItem.id}
-                onClick={() => {
-                  setActiveCaseId(caseItem.id);
-                  setSelectedGuess(null);
-                  setFeedback(null);
-                }}
-                className={`w-full p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-2 cursor-pointer ${
-                  activeCaseId === caseItem.id
-                    ? 'bg-cyber-navy border-cyber-violet-light shadow-[0_0_15px_rgba(139,92,246,0.3)] ring-1 ring-cyber-violet'
-                    : caseItem.solved
-                    ? 'bg-cyber-navy/40 border-emerald-500/30 hover:border-emerald-400'
-                    : 'bg-cyber-card/60 border-cyber-border hover:border-cyber-violet/40 hover:bg-cyber-navy/50'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <span className="font-mono text-xs font-bold text-cyber-violet-light">
-                    {caseItem.caseNumber}
-                  </span>
-                  <span className={`px-2 py-0.5 rounded font-mono text-[9px] font-bold ${
-                    caseItem.solved
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                      : 'bg-slate-800 text-slate-400'
-                  }`}>
-                    {caseItem.solved ? '✓ SOLVED' : caseItem.difficulty}
-                  </span>
-                </div>
+            <div className="space-y-2.5 max-h-[580px] overflow-y-auto pr-1">
+              {CASE_FILES_DATA.map((caseItem) => {
+                const isSolved = solvedCaseIds.includes(caseItem.id);
+                const isActive = activeCaseId === caseItem.id;
 
-                <div className="font-display text-sm font-bold text-white">
-                  {caseItem.title}
-                </div>
+                return (
+                  <button
+                    key={caseItem.id}
+                    onClick={() => {
+                      setActiveCaseId(caseItem.id);
+                      setSelectedGuess(null);
+                      setShowHint(false);
+                      setFeedback(null);
+                    }}
+                    className={`w-full p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 cursor-pointer ${
+                      isActive
+                        ? 'bg-cyber-navy border-cyber-violet-light shadow-[0_0_15px_rgba(139,92,246,0.3)] ring-1 ring-cyber-violet'
+                        : isSolved
+                        ? 'bg-cyber-navy/50 border-emerald-500/30 hover:border-emerald-400'
+                        : 'bg-cyber-card/60 border-cyber-border hover:border-cyber-violet/40 hover:bg-cyber-navy/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span className="font-mono text-xs font-bold text-cyber-violet-light">
+                        {caseItem.caseNumber}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded font-mono text-[9px] font-bold ${
+                        isSolved
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {isSolved ? '✓ SOLVED' : caseItem.difficulty}
+                      </span>
+                    </div>
 
-                <div className="font-mono text-[11px] text-slate-400 truncate">
-                  {caseItem.description}
-                </div>
-              </button>
-            ))}
+                    <div className="font-display text-xs sm:text-sm font-bold text-white line-clamp-1">
+                      {caseItem.title}
+                    </div>
+
+                    <div className="font-mono text-[10px] text-slate-400 truncate">
+                      {caseItem.description}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </motion.div>
 
           {/* Right Column: Code Inspection & Classification Docket */}
@@ -222,14 +209,38 @@ export const CaseFilesScreen: React.FC<CaseFilesScreenProps> = ({
                   </span>
                 </div>
 
-                <span className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5" /> +75 XP
-                </span>
+                <div className="flex items-center space-x-2">
+                  <span className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5" /> +{activeCase.xpReward} XP
+                  </span>
+
+                  <button
+                    onClick={() => setShowHint(!showHint)}
+                    className="px-2.5 py-1 rounded bg-cyber-navy border border-white/10 hover:border-cyber-cyan text-slate-300 hover:text-cyber-cyan font-mono text-xs flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>{showHint ? 'HIDE HINT' : 'HINT'}</span>
+                  </button>
+                </div>
               </div>
 
-              <p className="font-sans text-sm text-slate-300 mb-4 leading-relaxed">
+              <p className="font-sans text-sm text-slate-300 mb-3 leading-relaxed">
                 {activeCase.description}
               </p>
+
+              {/* Hint Callout */}
+              <AnimatePresence>
+                {showHint && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mb-4 p-3 rounded-lg bg-cyber-navy/80 border border-cyber-cyan/30 text-xs font-mono text-cyan-200"
+                  >
+                    💡 <strong>Detective Hint:</strong> {activeCase.hint}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Code Snippet Box */}
               <div className="rounded-xl bg-cyber-black border border-white/10 p-4 font-mono text-xs text-slate-200 overflow-x-auto relative mb-6">
@@ -248,38 +259,117 @@ export const CaseFilesScreen: React.FC<CaseFilesScreenProps> = ({
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(2ⁿ)'].map((notation) => (
-                    <button
-                      key={notation}
-                      onClick={() => handleVerifyGuess(notation)}
-                      className={`p-3 rounded-xl border font-mono text-xs font-bold transition-all cursor-pointer text-center ${
-                        selectedGuess === notation
-                          ? selectedGuess === activeCase.complexity
-                            ? 'bg-emerald-500 text-cyber-black shadow-[0_0_15px_rgba(16,185,129,0.5)] border-emerald-400'
-                            : 'bg-rose-500 text-white shadow-[0_0_15px_rgba(244,63,94,0.5)] border-rose-400'
-                          : 'bg-cyber-navy/70 border-white/10 text-slate-200 hover:border-cyber-violet hover:bg-cyber-navy'
-                      }`}
-                    >
-                      {notation}
-                    </button>
-                  ))}
+                  {['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(2ⁿ)'].map((notation) => {
+                    const isSelected = selectedGuess === notation;
+                    const isCorrectOption = notation === activeCase.complexity;
+
+                    let btnStyle = 'bg-cyber-navy/70 border-white/10 text-slate-200 hover:border-cyber-violet hover:bg-cyber-navy';
+                    if (feedback) {
+                      if (isCorrectOption) {
+                        btnStyle = 'bg-emerald-500 text-cyber-black font-black shadow-[0_0_15px_rgba(16,185,129,0.5)] border-emerald-400';
+                      } else if (isSelected && !feedback.isCorrect) {
+                        btnStyle = 'bg-rose-500 text-white font-black shadow-[0_0_15px_rgba(244,63,94,0.5)] border-rose-400';
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={notation}
+                        onClick={() => handleVerifyGuess(notation)}
+                        disabled={isCaseSolved && feedback?.isCorrect}
+                        className={`p-3 rounded-xl border font-mono text-xs font-bold transition-all cursor-pointer text-center ${btnStyle}`}
+                      >
+                        {notation}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Feedback Banner */}
-              {feedback && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`mt-5 p-4 rounded-xl border font-mono text-xs flex items-center space-x-3 ${
-                    feedback.isCorrect
-                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                      : 'bg-rose-950/50 border-rose-500/40 text-rose-200'
-                  }`}
-                >
-                  <ShieldAlert className={`w-5 h-5 flex-shrink-0 ${feedback.isCorrect ? 'text-emerald-400' : 'text-rose-400'}`} />
-                  <span>{feedback.message}</span>
-                </motion.div>
+              {/* Feedback Banner & Navigation Actions */}
+              <AnimatePresence>
+                {feedback && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className={`mt-5 p-4 rounded-xl border backdrop-blur-md ${
+                      feedback.isCorrect
+                        ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+                        : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center space-x-2 font-display text-sm font-bold tracking-wider">
+                        {feedback.isCorrect ? (
+                          <>
+                            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                            <span className="text-emerald-400">✓ ANALYSIS CONFIRMED</span>
+                          </>
+                        ) : (
+                          <>
+                            <AlertTriangle className="w-5 h-5 text-rose-400" />
+                            <span className="text-rose-400">⚠ CLASSIFICATION ERROR</span>
+                          </>
+                        )}
+                      </div>
+
+                      {feedback.isCorrect && (
+                        <span className="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold border border-emerald-500/30">
+                          +{activeCase.xpReward} XP AWARDED
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="font-sans text-xs sm:text-sm leading-relaxed mb-4">
+                      {feedback.message}
+                    </p>
+
+                    <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
+                      {!feedback.isCorrect ? (
+                        <button
+                          onClick={handleRetry}
+                          className="px-4 py-2 rounded-lg bg-cyber-card border border-rose-500/40 text-rose-300 text-xs font-mono font-bold hover:bg-rose-950/40 transition-colors flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>RETRY DOSSIER</span>
+                        </button>
+                      ) : activeCaseId < CASE_FILES_DATA.length ? (
+                        <button
+                          onClick={handleNextCase}
+                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyber-cyan to-sky-400 text-cyber-black font-display text-xs font-bold tracking-wider uppercase shadow-glow-cyan flex items-center gap-1.5 hover:opacity-90 transition-all cursor-pointer"
+                        >
+                          <span>NEXT CASE DOSSIER</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => onNavigate('growth-arena')}
+                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-cyber-cyan text-cyber-black font-display text-xs font-bold tracking-wider uppercase shadow-glow-cyan flex items-center gap-1.5 hover:opacity-90 transition-all cursor-pointer"
+                        >
+                          <span>PROCEED TO GROWTH ARENA</span>
+                          <TrendingUp className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* All Cases Solved Banner */}
+              {isAllCasesSolved && (
+                <div className="mt-5 p-4 rounded-xl bg-gradient-to-r from-emerald-950/50 via-cyber-navy to-emerald-950/50 border border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
+                  <div className="flex items-center space-x-2 text-emerald-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span className="font-bold">ALL 8 CASE DOSSIERS SOLVED // GROWTH ARENA UNLOCKED</span>
+                  </div>
+                  <button
+                    onClick={() => onNavigate('growth-arena')}
+                    className="px-4 py-2 rounded-lg bg-emerald-400 text-cyber-black font-display font-bold uppercase tracking-wider hover:bg-emerald-300 transition-colors cursor-pointer"
+                  >
+                    ENTER GROWTH ARENA
+                  </button>
+                </div>
               )}
             </div>
           </motion.div>

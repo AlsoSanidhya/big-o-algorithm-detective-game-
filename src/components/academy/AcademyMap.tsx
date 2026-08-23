@@ -82,7 +82,7 @@ export const AcademyMap: React.FC<AcademyMapProps> = ({
                 </div>
 
                 {/* Lesson Title */}
-                <span className="font-display text-[11px] font-bold tracking-tight line-clamp-1">
+                <span className="font-display text-[10px] sm:text-[11px] font-bold tracking-tight text-center leading-tight line-clamp-2 h-7 flex items-center justify-center">
                   {lesson.title}
                 </span>
 

@@ -3,8 +3,8 @@ export type ComplexityClass =
   | 'O(log n)' 
   | 'O(n)' 
   | 'O(n log n)' 
-  | 'O(n^2)' 
-  | 'O(2^n)';
+  | 'O(n²)' 
+  | 'O(2ⁿ)';
 
 export type ScreenId = 'dashboard' | 'academy' | 'cases' | 'investigation' | 'growth-arena' | 'challenge' | 'boss';
 
@@ -82,4 +82,57 @@ export interface AcademyProgress {
   examPassed: boolean;
   examScore: number;
   examAttempts: number;
+}
+
+export interface CaseFileItem {
+  id: number;
+  caseNumber: string;
+  title: string;
+  difficulty: 'ROOKIE' | 'INTERMEDIATE' | 'ADVANCED';
+  complexity: string;
+  snippet: string;
+  description: string;
+  hint: string;
+  explanation: string;
+  wrongExplanation: string;
+  xpReward: number;
+}
+
+export interface ArenaPredictionChallenge {
+  id: number;
+  title: string;
+  prompt: string;
+  curves: string[];
+  nTarget: number;
+  options: QuestionOption[];
+  correctOptionId: string;
+  explanation: string;
+  xpReward: number;
+}
+
+export interface ChallengeQuestion {
+  id: number;
+  caseCode: string;
+  title: string;
+  scenario: string;
+  snippet?: string;
+  options: QuestionOption[];
+  correctOptionId: string;
+  explanation: string;
+  wrongExplanation: string;
+  timeLimitSec: number;
+  points: number;
+}
+
+export interface BossQuestion {
+  id: number;
+  phase: number;
+  title: string;
+  prompt: string;
+  snippet?: string;
+  graphHint?: string;
+  options: QuestionOption[];
+  correctOptionId: string;
+  explanation: string;
+  damage: number;
 }

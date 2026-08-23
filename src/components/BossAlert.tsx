@@ -1,13 +1,26 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { AlertTriangle, Lock, Skull } from 'lucide-react';
+import { AlertTriangle, Lock, Unlock, Skull, ChevronRight } from 'lucide-react';
 import { fadeIn } from '../animations/transitions';
 
-export const BossAlert: React.FC = () => {
+interface BossAlertProps {
+  isUnlocked?: boolean;
+  onLaunchBoss?: () => void;
+}
+
+export const BossAlert: React.FC<BossAlertProps> = ({
+  isUnlocked = false,
+  onLaunchBoss,
+}) => {
   return (
     <motion.div
       variants={fadeIn}
-      className="relative w-full rounded-xl bg-gradient-to-r from-cyber-card/90 via-rose-950/20 to-cyber-card/90 border border-cyber-danger/30 p-5 backdrop-blur-md overflow-hidden shadow-glow-danger"
+      onClick={() => {
+        if (isUnlocked && onLaunchBoss) onLaunchBoss();
+      }}
+      className={`relative w-full rounded-xl bg-gradient-to-r from-cyber-card/90 via-rose-950/20 to-cyber-card/90 border border-cyber-danger/30 p-5 backdrop-blur-md overflow-hidden shadow-glow-danger transition-all ${
+        isUnlocked ? 'cursor-pointer hover:border-cyber-danger hover:shadow-[0_0_25px_rgba(244,63,94,0.4)]' : ''
+      }`}
     >
       {/* Subtle Danger Scanning Line */}
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyber-danger to-transparent opacity-70" />
@@ -33,7 +46,9 @@ export const BossAlert: React.FC = () => {
                 <span>HIGH PRIORITY MISSION</span>
               </span>
               <span className="text-slate-600">•</span>
-              <span className="font-mono text-[10px] text-slate-400">LEVEL 05 CLEARANCE REQUIRED</span>
+              <span className="font-mono text-[10px] text-slate-400">
+                {isUnlocked ? 'CLEARANCE GRANTED' : 'LEVEL 05 CLEARANCE REQUIRED'}
+              </span>
             </div>
 
             <h3 className="font-display text-base sm:text-lg font-bold text-white tracking-wide flex items-center gap-2">
@@ -41,16 +56,32 @@ export const BossAlert: React.FC = () => {
             </h3>
 
             <p className="font-sans text-xs text-slate-400 mt-1 max-w-xl">
-              Final assessment — identify algorithm complexity under pressure.
+              Final assessment — survive the rapid-fire asymptotic challenge against the Overlord.
             </p>
           </div>
         </div>
 
-        {/* Right: Locked Status Badge */}
-        <div className="flex items-center space-x-2 px-3.5 py-1.5 rounded-lg bg-cyber-navy/90 border border-cyber-danger/30 text-xs font-mono text-slate-300 self-stretch md:self-auto justify-center">
-          <Lock className="w-3.5 h-3.5 text-cyber-danger" />
-          <span className="text-slate-400">STATUS:</span>
-          <span className="text-cyber-danger font-bold tracking-wider uppercase">LOCKED</span>
+        {/* Right: Status Badge */}
+        <div className="flex items-center space-x-2">
+          {isUnlocked ? (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onLaunchBoss) onLaunchBoss();
+              }}
+              className="flex items-center space-x-1.5 px-4 py-2 rounded-lg bg-rose-500 text-white font-display text-xs font-bold uppercase tracking-wider shadow-glow-danger hover:bg-rose-400 transition-colors cursor-pointer"
+            >
+              <Unlock className="w-3.5 h-3.5" />
+              <span>ENGAGE BOSS</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <div className="flex items-center space-x-2 px-3.5 py-1.5 rounded-lg bg-cyber-navy/90 border border-cyber-danger/30 text-xs font-mono text-slate-300 self-stretch md:self-auto justify-center">
+              <Lock className="w-3.5 h-3.5 text-cyber-danger" />
+              <span className="text-slate-400">STATUS:</span>
+              <span className="text-cyber-danger font-bold tracking-wider uppercase">LOCKED</span>
+            </div>
+          )}
         </div>
       </div>
     </motion.div>

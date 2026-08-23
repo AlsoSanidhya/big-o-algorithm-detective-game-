@@ -55,6 +55,11 @@ export const App: React.FC = () => {
     return saved ? JSON.parse(saved) : INITIAL_ACADEMY_PROGRESS;
   });
 
+  const [solvedCaseIds, setSolvedCaseIds] = useState<number[]>(() => {
+    const saved = sessionStorage.getItem('bigo_solved_case_ids');
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -101,7 +106,11 @@ export const App: React.FC = () => {
     sessionStorage.setItem('bigo_academy_progress', JSON.stringify(academyProgress));
   }, [academyProgress]);
 
-  const handleAwardXp = (amount: number) => {
+  useEffect(() => {
+    sessionStorage.setItem('bigo_solved_case_ids', JSON.stringify(solvedCaseIds));
+  }, [solvedCaseIds]);
+
+  const handleAwardXp = useCallback((amount: number) => {
     setStats((prev) => {
       const newXp = prev.currentXp + amount;
       let newLevel = prev.level;
@@ -124,15 +133,15 @@ export const App: React.FC = () => {
         rank: rank,
       };
     });
-  };
+  }, []);
 
   const handlePassExamCertification = (score: number) => {
     handleAwardXp(150);
 
-    // Unlock Case Files module on dashboard
+    // Unlock Case Files and Growth Arena on dashboard
     setModules((prevModules) =>
       prevModules.map((m) => {
-        if (m.id === 'case-files') {
+        if (m.id === 'case-files' || m.id === 'growth-arena') {
           return { ...m, status: 'unlocked' };
         }
         return m;
@@ -141,9 +150,74 @@ export const App: React.FC = () => {
 
     setStats((prev) => ({
       ...prev,
-      conceptsMastered: 6,
+      conceptsMastered: 8,
       badges: prev.badges + 1,
       overallMastery: Math.max(prev.overallMastery, score),
+    }));
+  };
+
+  const handleSolveCase = (caseId: number, xpReward: number) => {
+    handleAwardXp(xpReward);
+    const updatedSolved = Array.from(new Set([...solvedCaseIds, caseId]));
+    setSolvedCaseIds(updatedSolved);
+
+    // Unlock Growth Arena if 2 or more cases solved
+    if (updatedSolved.length >= 2) {
+      setModules((prev) =>
+        prev.map((m) => (m.id === 'growth-arena' ? { ...m, status: 'unlocked' } : m))
+      );
+    }
+
+    setModules((prev) =>
+      prev.map((m) => {
+        if (m.id === 'case-files') {
+          return {
+            ...m,
+            progress: {
+              current: updatedSolved.length,
+              total: 8,
+            },
+          };
+        }
+        return m;
+      })
+    );
+
+    setStats((prev) => ({
+      ...prev,
+      casesSolved: updatedSolved.length,
+      overallMastery: Math.min(100, Math.round((updatedSolved.length / 8) * 60 + prev.overallMastery * 0.4)),
+    }));
+  };
+
+  const handleUnlockChallenge = () => {
+    handleAwardXp(100);
+    setModules((prev) =>
+      prev.map((m) => (m.id === 'algorithm-detective' ? { ...m, status: 'unlocked' } : m))
+    );
+  };
+
+  const handleUnlockBoss = () => {
+    handleAwardXp(150);
+    setModules((prev) =>
+      prev.map((m) => (m.id === 'complexity-boss' ? { ...m, status: 'unlocked' } : m))
+    );
+    setStats((prev) => ({
+      ...prev,
+      badges: prev.badges + 1,
+    }));
+  };
+
+  const handleDefeatBoss = () => {
+    handleAwardXp(500);
+    setModules((prev) =>
+      prev.map((m) => (m.id === 'complexity-boss' ? { ...m, status: 'completed' } : m))
+    );
+    setStats((prev) => ({
+      ...prev,
+      rank: 'MASTER DETECTIVE',
+      badges: prev.badges + 2,
+      overallMastery: 100,
     }));
   };
 
@@ -151,6 +225,7 @@ export const App: React.FC = () => {
     setStats(INITIAL_PLAYER_STATS);
     setModules(MISSION_MODULES);
     setAcademyProgress(INITIAL_ACADEMY_PROGRESS);
+    setSolvedCaseIds([]);
     sessionStorage.clear();
   };
 
@@ -207,8 +282,10 @@ export const App: React.FC = () => {
           >
             <CaseFilesScreen
               stats={stats}
+              solvedCaseIds={solvedCaseIds}
+              onSolveCase={handleSolveCase}
+              onNavigate={navigateTo}
               onBackToDashboard={() => navigateTo('dashboard')}
-              onAwardXp={handleAwardXp}
             />
           </motion.div>
         )}
@@ -240,6 +317,9 @@ export const App: React.FC = () => {
           >
             <GrowthArenaScreen
               stats={stats}
+              onAwardXp={handleAwardXp}
+              onUnlockChallenge={handleUnlockChallenge}
+              onNavigate={navigateTo}
               onBackToDashboard={() => navigateTo('dashboard')}
             />
           </motion.div>
@@ -255,6 +335,9 @@ export const App: React.FC = () => {
           >
             <ChallengeScreen
               stats={stats}
+              onAwardXp={handleAwardXp}
+              onUnlockBoss={handleUnlockBoss}
+              onNavigate={navigateTo}
               onBackToDashboard={() => navigateTo('dashboard')}
             />
           </motion.div>
@@ -270,6 +353,8 @@ export const App: React.FC = () => {
           >
             <BossScreen
               stats={stats}
+              onAwardXp={handleAwardXp}
+              onDefeatBoss={handleDefeatBoss}
               onBackToDashboard={() => navigateTo('dashboard')}
             />
           </motion.div>

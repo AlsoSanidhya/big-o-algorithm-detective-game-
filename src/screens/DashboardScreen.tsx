@@ -92,7 +92,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </motion.section>
 
         {/* 4. BOSS ALERT */}
-        <BossAlert />
+        <BossAlert
+          isUnlocked={modules.some((m) => m.id === 'complexity-boss' && (m.status === 'unlocked' || m.status === 'completed'))}
+          onLaunchBoss={() => onNavigate('boss')}
+        />
 
         {/* 5. PROGRESS PANEL & 6. KNOWLEDGE STRIP */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
