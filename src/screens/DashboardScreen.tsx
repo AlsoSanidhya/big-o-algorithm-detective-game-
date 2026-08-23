@@ -6,30 +6,44 @@ import { MissionCard } from '../components/MissionCard';
 import { BossAlert } from '../components/BossAlert';
 import { ProgressPanel } from '../components/ProgressPanel';
 import { KnowledgeStrip } from '../components/KnowledgeStrip';
-import { MISSION_MODULES } from '../data/gameData';
-import { MissionModule, PlayerStats } from '../types';
+import { MissionModule, PlayerStats, ScreenId } from '../types';
 import { staggerContainer } from '../animations/transitions';
 import { Compass, Radio } from 'lucide-react';
 
 interface DashboardScreenProps {
   stats: PlayerStats;
-  onNavigateToAcademy: () => void;
+  modules: MissionModule[];
+  onNavigate: (screen: ScreenId) => void;
   onOpenSettings: () => void;
 }
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   stats,
-  onNavigateToAcademy,
+  modules,
+  onNavigate,
   onOpenSettings,
 }) => {
   const handleSelectModule = (module: MissionModule) => {
     if (module.status === 'locked') {
       return;
     }
-    if (module.actionScreen === 'academy' || module.id === 'academy') {
-      onNavigateToAcademy();
+    if (module.actionScreen) {
+      onNavigate(module.actionScreen);
+    } else if (module.id === 'academy') {
+      onNavigate('academy');
+    } else if (module.id === 'case-files') {
+      onNavigate('cases');
+    } else if (module.id === 'growth-arena') {
+      onNavigate('growth-arena');
+    } else if (module.id === 'algorithm-detective') {
+      onNavigate('challenge');
+    } else if (module.id === 'complexity-boss') {
+      onNavigate('boss');
     }
   };
+
+  const unlockedCount = modules.filter((m) => m.status === 'unlocked' || m.status === 'completed').length;
+  const lockedCount = modules.length - unlockedCount;
 
   return (
     <div className="relative min-h-screen flex flex-col z-10 select-none pb-16">
@@ -41,8 +55,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         
         {/* 2. MAIN HERO SECTION */}
         <HeroSection
-          onBeginInvestigation={onNavigateToAcademy}
-          onEnterAcademy={onNavigateToAcademy}
+          onBeginInvestigation={() => onNavigate('investigation')}
+          onEnterAcademy={() => onNavigate('academy')}
         />
 
         {/* 3. OPERATIONAL MODULES SECTION */}
@@ -61,13 +75,13 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               </h2>
             </div>
             <span className="font-mono text-xs text-slate-400">
-              [ 2 UNLOCKED // 3 LOCKED ]
+              [ {unlockedCount} UNLOCKED // {lockedCount} LOCKED ]
             </span>
           </div>
 
           {/* Grid of 5 Mission Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {MISSION_MODULES.map((module) => (
+            {modules.map((module) => (
               <MissionCard
                 key={module.id}
                 module={module}
@@ -80,7 +94,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         {/* 4. BOSS ALERT */}
         <BossAlert />
 
-        {/* 5. PROGRESS PANEL & 6. KNOWLEDGE STRIP (2-COLUMN / STACKED LAYOUT) */}
+        {/* 5. PROGRESS PANEL & 6. KNOWLEDGE STRIP */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Progress Panel */}
           <div className="lg:col-span-1">

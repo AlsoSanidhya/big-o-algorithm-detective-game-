@@ -1,8 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CyberGridBackground } from './components/CyberGridBackground';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { AcademyScreen } from './screens/AcademyScreen';
+import { CaseFilesScreen } from './screens/CaseFilesScreen';
+import { InvestigationScreen } from './screens/InvestigationScreen';
+import { GrowthArenaScreen } from './screens/GrowthArenaScreen';
+import { ChallengeScreen } from './screens/ChallengeScreen';
+import { BossScreen } from './screens/BossScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { INITIAL_PLAYER_STATS, MISSION_MODULES } from './data/gameData';
 import { AcademyProgress, MissionModule, PlayerStats, ScreenId } from './types';
@@ -17,8 +22,24 @@ const INITIAL_ACADEMY_PROGRESS: AcademyProgress = {
   examAttempts: 0,
 };
 
+const VALID_SCREENS: ScreenId[] = [
+  'dashboard',
+  'academy',
+  'cases',
+  'investigation',
+  'growth-arena',
+  'challenge',
+  'boss',
+];
+
+const getScreenFromHash = (): ScreenId => {
+  const hash = window.location.hash.replace('#', '') as ScreenId;
+  return VALID_SCREENS.includes(hash) ? hash : 'dashboard';
+};
+
 export const App: React.FC = () => {
-  const [currentScreen, setCurrentScreen] = useState<ScreenId>('dashboard');
+  const [currentScreen, setCurrentScreen] = useState<ScreenId>(() => getScreenFromHash());
+
   const [stats, setStats] = useState<PlayerStats>(() => {
     const saved = sessionStorage.getItem('bigo_player_stats');
     return saved ? JSON.parse(saved) : INITIAL_PLAYER_STATS;
@@ -37,6 +58,35 @@ export const App: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  // Sync state with browser back/forward buttons
+  useEffect(() => {
+    const handleHashChange = () => {
+      const screen = getScreenFromHash();
+      setCurrentScreen(screen);
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
+  }, []);
+
+  const navigateTo = useCallback((screen: ScreenId) => {
+    setCurrentScreen(screen);
+    if (screen === 'dashboard') {
+      if (window.location.hash) {
+        history.pushState(null, '', window.location.pathname);
+      }
+    } else {
+      if (window.location.hash !== `#${screen}`) {
+        window.location.hash = screen;
+      }
+    }
+  }, []);
 
   // Save session state
   useEffect(() => {
@@ -121,7 +171,8 @@ export const App: React.FC = () => {
           >
             <DashboardScreen
               stats={stats}
-              onNavigateToAcademy={() => setCurrentScreen('academy')}
+              modules={modules}
+              onNavigate={navigateTo}
               onOpenSettings={() => setIsSettingsOpen(true)}
             />
           </motion.div>
@@ -141,7 +192,85 @@ export const App: React.FC = () => {
               onUpdateAcademyProgress={setAcademyProgress}
               onAwardXp={handleAwardXp}
               onPassExamCertification={handlePassExamCertification}
-              onBackToDashboard={() => setCurrentScreen('dashboard')}
+              onBackToDashboard={() => navigateTo('dashboard')}
+            />
+          </motion.div>
+        )}
+
+        {currentScreen === 'cases' && (
+          <motion.div
+            key="cases"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+          >
+            <CaseFilesScreen
+              stats={stats}
+              onBackToDashboard={() => navigateTo('dashboard')}
+              onAwardXp={handleAwardXp}
+            />
+          </motion.div>
+        )}
+
+        {currentScreen === 'investigation' && (
+          <motion.div
+            key="investigation"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+          >
+            <InvestigationScreen
+              stats={stats}
+              onNavigate={navigateTo}
+              onBackToDashboard={() => navigateTo('dashboard')}
+              onAwardXp={handleAwardXp}
+            />
+          </motion.div>
+        )}
+
+        {currentScreen === 'growth-arena' && (
+          <motion.div
+            key="growth-arena"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+          >
+            <GrowthArenaScreen
+              stats={stats}
+              onBackToDashboard={() => navigateTo('dashboard')}
+            />
+          </motion.div>
+        )}
+
+        {currentScreen === 'challenge' && (
+          <motion.div
+            key="challenge"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+          >
+            <ChallengeScreen
+              stats={stats}
+              onBackToDashboard={() => navigateTo('dashboard')}
+            />
+          </motion.div>
+        )}
+
+        {currentScreen === 'boss' && (
+          <motion.div
+            key="boss"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+          >
+            <BossScreen
+              stats={stats}
+              onBackToDashboard={() => navigateTo('dashboard')}
             />
           </motion.div>
         )}

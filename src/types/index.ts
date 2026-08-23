@@ -6,7 +6,7 @@ export type ComplexityClass =
   | 'O(n^2)' 
   | 'O(2^n)';
 
-export type ScreenId = 'dashboard' | 'academy' | 'cases' | 'growth-arena' | 'challenge' | 'boss';
+export type ScreenId = 'dashboard' | 'academy' | 'cases' | 'investigation' | 'growth-arena' | 'challenge' | 'boss';
 
 export interface PlayerStats {
   rank: string;

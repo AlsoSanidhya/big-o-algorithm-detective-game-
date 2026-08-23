@@ -36,6 +36,7 @@ export const MISSION_MODULES: MissionModule[] = [
       total: 8,
     },
     iconName: 'cases',
+    actionScreen: 'cases',
   },
   {
     id: 'growth-arena',
@@ -44,6 +45,7 @@ export const MISSION_MODULES: MissionModule[] = [
     description: 'Watch complexity curves compete as input grows.',
     status: 'locked',
     iconName: 'arena',
+    actionScreen: 'growth-arena',
   },
   {
     id: 'algorithm-detective',
@@ -52,6 +54,7 @@ export const MISSION_MODULES: MissionModule[] = [
     description: 'Put your knowledge to the test.',
     status: 'locked',
     iconName: 'detective',
+    actionScreen: 'challenge',
   },
   {
     id: 'complexity-boss',
@@ -60,6 +63,7 @@ export const MISSION_MODULES: MissionModule[] = [
     description: 'Survive the rapid-fire complexity challenge.',
     status: 'locked',
     iconName: 'boss',
+    actionScreen: 'boss',
   },
 ];
 
